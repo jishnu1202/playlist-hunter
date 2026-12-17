@@ -4,18 +4,6 @@ Name a song, get a playlist with the same vibe. A static page (`public/`) plus o
 
 The server tries **Gemini, then Groq, then Cloudflare Workers AI**. If one is out of free quota for the day, it moves to the next. If all three are used up, visitors see "come back tomorrow". Add one key to start; each extra key means more free playlists per day.
 
-## 1. Get free keys (all without a credit card)
-
-- **Gemini**: https://aistudio.google.com/apikey, create a key. Env var: `GEMINI_API_KEY`
-- **Groq**: https://console.groq.com/keys, create a key. Env var: `GROQ_API_KEY`
-- **Cloudflare Workers AI**: sign in at https://dash.cloudflare.com, open AI, then Workers AI, then "Use REST API" to create an API token. Copy your Account ID too. Env vars: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Stay on the free Workers plan: when the daily allowance ends, requests simply fail instead of billing you.
-
-## 2. Deploy (about 10 minutes)
-
-1. Put this folder on GitHub (new repository, upload these files).
-2. On https://vercel.com (free account), choose New Project, pick the repository, leave settings as they are.
-3. In the project's Settings, Environment Variables, add the keys from step 1, then redeploy.
-4. Open the URL Vercel gives you. Add your own domain under Settings, Domains if you want.
 
 ## Run locally
 
