@@ -1,0 +1,3 @@
+{
+  "functions": { "api/playlist.js": { "maxDuration": 60 } }
+}

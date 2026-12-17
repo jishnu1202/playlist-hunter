@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vibe Playlist</title>
+<meta name="description" content="Name a song you love and get a playlist of tracks with the same vibe.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{--paper:#edeff7;--ink:#0f1430;--muted:#555c80;--rule:#cdd2e6;--block:#2a3fd8;--block-text:#f5f6ff;--block-muted:#c5cbff;--yellow:#ffd23f;--on-yellow:#0f1430;--num:#2a3fd8;--display:Archivo,"Arial Narrow",Impact,sans-serif;color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0c0f24;--ink:#eef0fc;--muted:#99a0c6;--rule:#242a4d;--block:#1b2aa8;--num:#8896ff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0c0f24;--ink:#eef0fc;--muted:#99a0c6;--rule:#242a4d;--block:#1b2aa8;--num:#8896ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto}
+
+.hero{background:var(--block);color:var(--block-text);padding:calc(env(safe-area-inset-top,0px) + 44px) 20px 40px}
+h1{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:clamp(3.4rem,14vw,7rem);line-height:.9;margin:0 0 32px}
+.song{display:block;width:100%;background:transparent;color:inherit;border:0;border-bottom:3px solid var(--yellow);border-radius:0;font:700 clamp(1.4rem,5.5vw,2.1rem)/1.25 Archivo,system-ui,sans-serif;padding:6px 0 10px}
+.song::placeholder{color:var(--block-muted);opacity:.65}
+.song:focus-visible{outline:3px solid var(--yellow);outline-offset:6px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.opts select,.tog{font:600 .92rem Archivo,system-ui,sans-serif;color:inherit;background:transparent;border:2px solid rgba(245,246,255,.45);border-radius:2px;padding:7px 12px;cursor:pointer}
+.opts select option{color:#0f1430;background:#fff}
+.tog[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}
+.opts :focus-visible,.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{margin-top:28px;background:var(--yellow);color:var(--on-yellow);border:0;border-radius:2px;font:800 1.1rem Archivo,system-ui,sans-serif;padding:15px 30px;cursor:pointer}
+.go:hover{background:#fff}
+.go:disabled{opacity:.65;cursor:wait}
+.msg{margin:16px 0 0;color:var(--yellow);font-weight:600}
+
+.results{padding:44px 20px 64px}
+#out:empty{display:none}
+h2{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;margin:0 0 14px;overflow-wrap:anywhere}
+.vibe{font-size:1.15rem;max-width:56ch;margin:0 0 32px}
+.tracks{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--rule)}
+.tracks li{display:grid;grid-template-columns:3.4rem 1fr;padding:18px 0;border-top:1px solid var(--rule);animation:in .35s ease-out both;animation-delay:calc(var(--i) * 45ms)}
+.num{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:2.4rem;line-height:.95;color:var(--num)}
+.t{font-weight:700;font-size:1.15rem;line-height:1.3}
+.a{color:var(--muted)}
+.why{margin:6px 0 10px;max-width:58ch}
+.links a{color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:underline;text-decoration-color:var(--num);text-decoration-thickness:2px;text-underline-offset:3px;margin-right:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{font:700 .95rem Archivo,system-ui,sans-serif;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:2px;padding:10px 18px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--paper)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tracks li{animation:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Name a song.<br>Get the playlist.</h1>
+    <input class="song" id="song" placeholder="Midnight City – M83" aria-label="Song and artist" autocomplete="off">
+    <div class="opts" id="opts">
+      <select id="count" aria-label="Playlist length"><option value="10">10 tracks</option><option value="15" selected>15 tracks</option><option value="20">20 tracks</option><option value="30">30 tracks</option></select>
+    </div>
+    <button class="go" id="go">Build playlist</button>
+    <p class="msg" id="msg" hidden></p>
+  </div>
+</header>
+<main class="results"><div class="wrap" id="out"></div></main>
+<script>
+const $ = id => document.getElementById(id);
+const MODS = ["More energetic", "More mellow", "Same era", "Lesser-known artists", "Mix in other genres"];
+const picked = new Set();
+let current = null;
+
+MODS.forEach(m => {
+  const b = document.createElement("button");
+  b.className = "tog"; b.type = "button"; b.textContent = m; b.setAttribute("aria-pressed", "false");
+  b.onclick = () => {
+    picked.has(m) ? picked.delete(m) : picked.add(m);
+    b.setAttribute("aria-pressed", picked.has(m));
+  };
+  $("opts").appendChild(b);
+});
+
+function say(t) { const m = $("msg"); m.hidden = !t; m.textContent = t || ""; }
+
+async function build(fresh) {
+  const song = $("song").value.trim();
+  if (!song) { $("song").focus(); say("Enter a song to start."); return; }
+  const n = $("count").value;
+  $("go").disabled = true; $("go").textContent = "Finding the vibe…"; say("");
+  try {
+    const r = await fetch("/api/playlist", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ song, count: n, mods: [...picked], fresh: fresh === true }) });
+    if (r.status === 429) { say("You’ve built a lot of playlists. Try again in a little while."); return; }
+    if (r.status === 503) { say("Today’s free playlists have run out. Please come back tomorrow."); return; }
+    const res = await r.json().catch(() => null);
+    if (!r.ok || !res || !Array.isArray(res.tracks) || !res.tracks.length) throw new Error("bad");
+    current = { song, res };
+    render();
+  } catch (e) {
+    say("The playlist didn’t come through. Try building it again.");
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Build playlist";
+  }
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render() {
+  const { song, res } = current;
+  const out = $("out"); out.textContent = "";
+  out.append(el("h2", "", "Songs like " + song), el("p", "vibe", String(res.vibe || "")));
+
+  const ol = el("ol", "tracks");
+  res.tracks.forEach((t, i) => {
+    const title = String(t.title || ""), artist = String(t.artist || "");
+    const q = encodeURIComponent(title + " " + artist);
+    const li = el("li");
+    li.style.setProperty("--i", Math.min(i, 14));
+    const body = el("div");
+    const links = el("div", "links");
+    [["Spotify", "https://open.spotify.com/search/" + q], ["YouTube", "https://www.youtube.com/results?search_query=" + q]].forEach(([l, h]) => {
+      const a = el("a", "", l); a.href = h; a.target = "_blank"; a.rel = "noopener noreferrer";
+      links.appendChild(a);
+    });
+    body.append(el("div", "t", title), el("div", "a", artist), el("div", "why", String(t.why || "")), links);
+    li.append(el("div", "num", i + 1), body);
+    ol.appendChild(li);
+  });
+  out.appendChild(ol);
+
+  const bar = el("div", "bar");
+  const again = el("button", "btn", "Remix playlist"); again.onclick = () => build(true);
+  const copy = el("button", "btn", "Copy list");
+  copy.onclick = async () => {
+    const txt = res.tracks.map((t, i) => (i + 1) + ". " + t.title + " – " + t.artist).join("\n");
+    try { await navigator.clipboard.writeText(txt); copy.textContent = "Copied"; }
+    catch (e) { copy.textContent = "Copy isn’t available here"; }
+    setTimeout(() => copy.textContent = "Copy list", 2000);
+  };
+  bar.append(again, copy); out.appendChild(bar);
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("go").onclick = build;
+$("song").addEventListener("keydown", e => { if (e.key === "Enter") build(); });
+</script>
+</body>
+</html>
